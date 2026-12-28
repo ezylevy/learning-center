@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>כניסה</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#0d1b2a;color:#f8f6f0;font:18px/1.6 Assistant,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(460px,100%)}h1{font:700 2rem/1.2 "Secular One",Assistant,"Segoe UI",Arial,sans-serif;margin:0 0 6px;color:#ffd58a}p{margin:0 0 20px;color:#c3cfdd}
+label{display:block;margin-bottom:6px;font-weight:700}
+input{width:100%;font:inherit;padding:12px 14px;border-radius:10px;border:2px solid #3b5470;background:#14273a;color:#fff;direction:ltr;text-align:center;letter-spacing:.12em}
+button,.doc{font:inherit;font-weight:700;width:100%;padding:13px 16px;border-radius:10px;border:0;cursor:pointer;margin-top:12px}
+.go{background:#ffb547;color:#14202e}.doc{background:#14273a;color:#f8f6f0;border:1px solid #3b5470;display:flex;justify-content:space-between;gap:12px;text-align:right}
+.doc small{color:#9fb0c3;font-weight:400;white-space:nowrap}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}#msg{min-height:1.6em;margin:12px 0 0;color:#ffb3b3}
+h2{font-size:1rem;margin:26px 0 0;color:#c3cfdd}
+#view{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0d1b2a}
+#back{position:fixed;bottom:14px;left:14px;width:auto;margin:0;padding:8px 14px;background:#ffb547;color:#14202e;z-index:2;box-shadow:0 2px 10px #0008}
+</style></head><body>
+<main id="gate"><h1>כניסה</h1><p>התוכן נעול. צריך סיסמה כדי לפתוח אותו.</p>
+<form id="f"><label for="pw">סיסמה</label><input id="pw" type="password" autocomplete="off" autocapitalize="characters" required autofocus>
+<button class="go" id="go">כניסה</button></form><div id="msg" role="alert"></div></main>
+<main id="menu" hidden><h1 id="t"></h1><p id="s"></p><button class="go" id="open">פתיחת אתר האפיון</button>
+<h2>מסמכי Word להורדה</h2><div id="docs"></div><div id="msg2" role="alert" style="color:#ffb3b3;margin-top:12px"></div></main>
+<iframe id="view" title="אתר האפיון" hidden></iframe><button id="back" hidden>חזרה למסמכים</button>
+<script>
+const SALT='E8+IUy1GJ/+sj+tbcWzYsQ==',IT=3000000,MENU='pcxt7j9yAXAbPcHSgXvDs66Z4CQqAFaEPqiAtgUJBSFt7NmBNXRMlEjI8BotTclsyukR8KpCl9ouX6ewuOpsfFgnFf6CwEuNSejaxLszn+9U4gfzhFBJ+O9tDLne3hIChb5mDnci4l+IqfXvTtRVeB/fvM2aynfs4vQUgAl5Z+JWu5VZSbjVPrSnNBiuPUA6FzX5s86vi/lYvJjhs9sQGnTO1vT5C5vjipT2bUOSmHhAQFlVERB9eYTvFJc8IKQuij8v5JkM5FWTid4R6jky5BLGNXF4K7/JyOoKQ5peeSWRNIqwYqBuqsUe2xiVjf7e6ufU81+/lGFvxagahUtDtN9kjxF9ibtWKSNK3bg7oz5CpyuSjGOFSjr7KHIR+Z7vfATSta312Se1s9K/sL87y8i6oeY1BDMjifnGAklw8BpGQ1bilthrMtMOOtgY3ZNGiyU2YpUI5QS4idDSGtiOATYIJqHiMeMcWS0N9u4oGwk3GyErXcEWi5k3woz5L3RvtLFfJ7Uum2m4G9NLiUA2HOZrbLc1Fg2GyN0daM11XRIIcNqGh4166Z+muW1AvHAM40N/G9Q25r6nhFSsBIXMu7ZQ+V54KOOvQPdc4x6OWodcvW8FLPiBBE9h4uF0Oitz74G8XDF/OdNW4VgzP3y6eADzzy04SSPqmQ==',$=i=>document.getElementById(i),u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));let key;
+const dec=b=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+const load=async f=>{const r=await fetch(f);if(!r.ok)throw Error(r.status);return dec(new Uint8Array(await r.arrayBuffer()))};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('go').textContent='פותח…';$('msg').textContent='';await new Promise(r=>setTimeout(r,30));
+ try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().toUpperCase()),'PBKDF2',false,['deriveKey']);
+  key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u8(SALT),iterations:IT},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  const m=JSON.parse(new TextDecoder().decode(await dec(u8(MENU))));$('t').textContent=document.title=m.title;$('s').textContent=m.sub;
+  for(const d of m.items){const b=document.createElement('button');b.className='doc';const a=document.createElement('span'),c=document.createElement('small');a.textContent=d.label;c.textContent=d.kb+' KB';b.append(a,c);
+   b.onclick=()=>busy(b,async()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([await load(d.f)]));l.download=d.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000)});$('docs').append(b)}
+  $('gate').hidden=true;$('menu').hidden=false;$('pw').value='';$('open').focus()
+ }catch(x){$('msg').textContent='הסיסמה לא נכונה. אפשר לנסות שוב.';$('pw').select()}
+ $('go').disabled=false;$('go').textContent='כניסה'};
+const busy=async(b,fn)=>{b.disabled=true;$('msg2').textContent='';try{await fn()}catch(x){$('msg2').textContent='הטעינה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.'}b.disabled=false};
+$('open').onclick=()=>busy($('open'),async()=>{if(!$('view').src)$('view').src=URL.createObjectURL(new Blob([await load('0.bin')],{type:'text/html;charset=utf-8'}));$('view').hidden=$('back').hidden=false;document.body.style.overflow='hidden'});
+$('back').onclick=()=>{$('view').hidden=$('back').hidden=true;document.body.style.overflow='';$('open').focus()};
+</script></body></html>
